@@ -24,6 +24,11 @@ and collect the evidence for reproducing them.
 
 - [IceCube · source-correlation analysis](astroparticle/icecube-source-correlation.md)
 
+## Higgs physics
+
+- [ATLAS · Higgs-boson discovery combination](higgs/atlas-higgs-discovery.md)
+- [ATLAS · $VH$, $H\to WW^*$ likelihood](higgs/atlas-public-likelihoods.md)
+
 ## Reading an entry
 
 - **Reported reproduction:** the source report describes a completed comparison;
