@@ -1,4 +1,5 @@
 ---
+gallery_widget: icecube-source-correlation/forward-folding
 analysis_profile:
   category: pdf
   field: "Astroparticle physics"
@@ -30,16 +31,17 @@ over the background? Two tracks at the same angular distance can give very
 different answers. Their directional precision can differ, and one may have an
 energy rarely seen in background events at that declination.
 
-[Explore the event table and sky map](../../assets/gallery/icecube-source-correlation/forward-folding.html)
-with a synthetic sample. Select a track to trace its contribution to the
-background histogram and compare its energy with a folded source spectrum.
+!!! example "Follow one track through the analysis"
+
+    The interactive examples share one **synthetic** sample from a single
+    detector period. The source position, events and detector response are
+    illustrative. We added a cluster near the source to make it easy to inspect.
 
 ### Read the event table
 
 IceCube records light from charged particles in the ice. For this search a
 reconstructed muon track gives an estimate of the incoming neutrino direction
-and an energy proxy. Here is one **synthetic** row from the demonstration,
-using convenient analysis columns.
+and an energy proxy. Here is track 1 in the analysis table.
 
 | Period | Right ascension | Declination | Angular error | $\log_{10}(E_{\rm rec}/\mathrm{GeV})$ |
 | --- | ---: | ---: | ---: | ---: |
@@ -69,6 +71,12 @@ The outgoing muon can deviate from the neutrino direction even if its track
 is reconstructed perfectly. A point-source analysis therefore needs a
 calibration connecting the reported track error to the distribution of
 offsets from the true neutrino direction.
+
+The cross marks the example source. Change the radius to see which tracks
+lie nearby. Select a track number to follow its reconstructed energy through
+the calculation below. The blue strip shows its declination belt.
+
+<div class="ice-widget" id="ice-tracks"></div>
 
 ??? note "From two directions to a spatial density"
 
@@ -101,6 +109,18 @@ The experiment supplies two different ingredients for each detector period.
 
 <div popover id="ice-response" class="ice-definition"><strong>Instrument response</strong><p>For a selected neutrino at given true energy and declination, the joint distribution of reconstructed energy, directional offset and estimated angular error. Summing over the last two gives the energy migration used here.</p><button popovertarget="ice-response" popovertargetaction="hide">Close</button></div>
 
+**How does the detector smear the spectrum?** Each column of the migration
+matrix describes one true neutrino energy bin. Read down that column to see
+where those tracks can be reconstructed. The probabilities sum to one.
+
+Multiply the incident flux fractions by the relative effective areas and
+normalize the result to obtain the accepted fractions. To predict a reconstructed bin, read **across** its row. Multiply each
+probability by the accepted fraction above it, then add the products.
+This is the binned form of forward folding. Vary $\gamma$ to change the
+input spectrum while keeping the detector response fixed.
+
+<div class="ice-widget" id="ice-fold"></div>
+
 ??? note "Array operations and units"
 
     For livetime $T$, bin-averaged area $A_j$ and migration probabilities
@@ -125,6 +145,12 @@ answers a different question, namely which events are close to it.
 Keep the joint histogram in $x$ and $u=\sin\delta$. Detector selection and
 the atmospheric background vary with declination. Averaging the energy
 distribution over the whole sky would lose that dependence.
+
+The belt includes the candidate events. Compare its energy distribution
+with the folded prediction at the same reconstructed energy. These are
+fractions per energy bin. The angular information enters separately.
+
+<div class="ice-widget" id="ice-background"></div>
 
 ??? note "Put signal and background on the same measure"
 

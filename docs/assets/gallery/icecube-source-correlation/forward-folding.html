@@ -4,158 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IceCube · Follow a track</title>
-<style>
-  body { max-width: 860px; margin: auto; padding: 1rem; font: 1rem/1.5 system-ui; color: #17364b; }
-  h1, h2 { line-height: 1.15; margin-bottom: .5rem; }
-  h2 { margin-top: 2rem; }
-  label { display: block; margin: .75rem 0; font-weight: 600; }
-  input { vertical-align: middle; max-width: 50%; }
-  svg { display: block; width: 100%; background: #edf4f8; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  td, th { text-align: right; padding: .35rem; border-bottom: 1px solid #ccdce6; }
-  th:first-child { text-align: left; }
-  .scroll { overflow: auto; }
-  button { font: inherit; color: #075784; background: white; border: 1px solid; border-radius: .3rem; cursor: pointer; }
-  [aria-pressed=true], mark { background: #ffdf97; color: #17364b; }
-  .note { border-left: .3rem solid #cb590d; padding-left: .8rem; }
-  .bar { background: linear-gradient(to right, #b3e4da var(--width), transparent var(--width)); }
-  @media(max-width: 540px) { table { font-size: .82rem; } td, th { padding: .2rem; } }
-</style>
+<link rel="stylesheet" href="forward-folding.css">
+<script defer src="forward-folding.js"></script>
 </head>
-<body>
+<body style="max-width:860px;margin:auto;padding:1rem;font:1rem/1.5 system-ui">
 <main>
 <h1>Follow a track from the sky to the energy table</h1>
-<p class="note"><strong>Synthetic data · one detector period.</strong> All events and response values are invented. The sample includes a cluster near the source for inspection. No fit or significance is implied.</p>
-<h2>1. Which tracks lie near the source?</h2>
-<p>The cross marks a fixed source at right ascension 180°, declination 0°. The outline encloses nearby tracks. The blue strip spans all right ascensions in the selected track’s declination bin.</p>
-<label>Search radius <input type="range" id="radius" min="2" max="15" value="6"> <output id="degrees"></output></label>
-<svg id="sky" viewBox="0 0 720 260" role="img" aria-label="Full sky in right ascension and sine of declination. Selected track in orange."></svg>
-<p id="counts" aria-live="polite"></p>
-<p>Select a row by track number. The offset ψ is computed from the coordinates. The error σ comes from the reconstruction.</p>
-<div class="scroll">
-<table>
-<thead><tr><th>Track</th><th>RA (°)</th><th>Dec (°)</th><th>ψ (°)</th><th>σ (°)</th><th>log₁₀(E<sub>rec</sub>/GeV)</th></tr></thead>
-<tbody id="rows"></tbody>
-</table>
-</div>
-<h2>2. How common is that energy?</h2>
-<p id="belt" aria-live="polite"></p>
-<p>Each row below spans one decade in energy. Compare counts in the full blue strip with the prediction for a source at the cross. The highlighted bin contains the selected track.</p>
-<label>Source spectral index γ <input type="range" id="gamma" min="1.5" max="3.5" value="2.5" step=".1"> <output id="index"></output></label>
-<table>
-<thead><tr><th>Reconstructed<br>energy (TeV)</th><th>Belt<br>count</th><th>Belt<br>share</th><th>Folded<br>signal share</th></tr></thead>
-<tbody id="comparison"></tbody>
-</table>
-<p>These shares compare energy shapes alone. The belt includes the candidate events. Its counts stay fixed when the source spectrum changes.</p>
-<h2>3. Where does the signal column come from?</h2>
-<p>Read across a true-energy row. Multiply the incident flux fraction by the relative effective area, then split the accepted weight among reconstructed bins using the four migration probabilities. Sum each output column with those weights and normalize.</p>
-<div class="scroll">
-<table>
-<thead><tr><th rowspan="2">True ν<br>energy (TeV)</th><th rowspan="2">Flux<br>share</th><th rowspan="2">Relative<br>area</th><th rowspan="2">Accepted<br>share</th><th colspan="4">Reconstructed energy (TeV)</th></tr>
-<tr><th>0.1–1</th><th>1–10</th><th>10–100</th><th>100–1000</th></tr></thead>
-<tbody id="response"></tbody>
-</table>
-</div>
-<p id="calculation"></p>
-<p>Each migration row sums to one. Here the source spectrum is integrated over true-energy bins, and the area is constant within each bin. The toy response ignores correlations with angular reconstruction.</p>
+<p><strong>Synthetic sample.</strong> The events and response are illustrative. A cluster was added near the source.</p>
+<h2>Which tracks lie near the source?</h2>
+<p>The cross marks the source at (180°, 0°). The blue strip spans the selected track’s declination belt.</p>
+<div class="ice-widget" id="ice-tracks"></div>
+<h2>How does the detector smear the spectrum?</h2>
+<p>Read down a true-energy column to see where tracks migrate. Multiply each row by the accepted fractions and sum to predict the reconstructed spectrum.</p>
+<div class="ice-widget" id="ice-fold"></div>
+<h2>How common is that energy?</h2>
+<div class="ice-widget" id="ice-background"></div>
 </main>
-<script>
-'use strict';
-const byId = id => document.getElementById(id);
-const rad = Math.PI / 180;
-const edges = [0.1, 1, 10, 100, 1000];
-const area = [0.01, 0.12, 0.6, 1];
-const migration = [
-  [0.95, 0.05, 0, 0],
-  [0.35, 0.60, 0.05, 0],
-  [0.05, 0.35, 0.55, 0.05],
-  [0, 0.05, 0.35, 0.60]
-];
-const sum = values => values.reduce((a, b) => a + b, 0);
-const normalize = values => values.map(v => v / sum(values));
-const percent = v => (100 * v).toFixed(2) + '%';
-const binName = k => edges[k] + '–' + edges[k + 1];
-let seed = 17;
-function random() {
-  seed = 16807 * seed % 2147483647;
-  return seed / 2147483647;
-}
-function track(ra, dec, sigma, x) {
-  const u = Math.sin(dec * rad);
-  const psi = Math.acos(Math.cos(dec * rad) * Math.cos((ra - 180) * rad)) / rad;
-  return {ra, dec, sigma, x, u, psi, belt: Math.floor((u + 1) * 5), bin: Math.floor(x) - 2};
-}
-const events = [
-  track(181.2, 0.5, 0.8, 3.25), track(178.8, 0.5, 1.6, 4.31),
-  track(180.4, -1.2, 0.6, 2.67), track(177, -2, 1, 3.91),
-  track(184, 3, 0.7, 4.53), track(182, 7, 1.2, 3.12)
-];
-for (let i = 0; i < 600; i++) {
-  const u = 2 * random() - 1;
-  events.push(track(360 * random(), Math.asin(u) / rad, 0.3 + random(), 2 + 4 * random() ** (2.5 + u)));
-}
-let selected = events[0];
-function selectTrack(event) {
-  selected = event;
-  render();
-  byId('rows').querySelector('[aria-pressed=true]').focus({preventScroll: true});
-}
-function render() {
-  const radius = Number(byId('radius').value);
-  const nearby = events.filter(e => e.psi <= radius);
-  if (!nearby.includes(selected)) selected = nearby[0];
-  const belt = events.filter(e => e.belt === selected.belt);
-  const low = selected.belt / 5 - 1;
-  byId('degrees').value = radius + '°';
-  byId('counts').textContent = nearby.length + ' of ' + events.length + ' tracks inside the circle. Orange marks track ' + (events.indexOf(selected) + 1) + '.';
-  // Equal-area projection. The great-circle cut projects to a curved boundary.
-  const boundary = Array.from({length: 120}, (_, i) => {
-    const t = i * Math.PI / 60;
-    const longitude = Math.atan(Math.tan(radius * rad) * Math.cos(t)) / rad;
-    return [360 + 1.8 * longitude, 120 - 100 * Math.sin(radius * rad) * Math.sin(t)];
-  });
-  byId('sky').innerHTML = `
-    <rect x="36" width="648" y="${100 - 100 * low}" height="20" fill="#acd7ed"/>
-    <path d="M36 20V220H684" stroke="#17364b" fill="none"/>
-    <text x="5" y="25">+1</text><text x="8" y="222">−1</text>
-    <text transform="translate(24 140) rotate(-90)">sin δ</text>
-    <text x="36" y="244">0°</text><text x="360" y="244" text-anchor="middle">Right ascension · 180°</text><text x="648" y="244">360°</text>
-    ${events.map(e => `<circle cx="${36 + e.ra * 1.8}" cy="${120 - 100 * e.u}" r="1.6" fill="#30597c"/>`).join('')}
-    <polygon points="${boundary.join(' ')}" fill="none" stroke="#00604d" stroke-width="2"/>
-    <path d="M352 120h16M360 112v16" stroke="black" stroke-width="2"/>
-    <circle cx="${36 + selected.ra * 1.8}" cy="${120 - 100 * selected.u}" r="4" fill="#d84c00" stroke="white"/>`;
-  byId('rows').replaceChildren();
-  for (const e of nearby) {
-    const row = byId('rows').insertRow();
-    row.innerHTML = `<th><button aria-pressed="${e === selected}">${events.indexOf(e) + 1}</button></th>` +
-      [e.ra, e.dec, e.psi, e.sigma, e.x].map(v => '<td>' + v.toFixed(2) + '</td>').join('');
-    row.querySelector('button').onclick = () => selectTrack(e);
-  }
-  byId('belt').textContent = `The belt ${low.toFixed(1)} ≤ sin δ < ${(low + 0.2).toFixed(1)} contains ${belt.length} tracks. Of these, ${belt.filter(e => e.bin === selected.bin).length} fall in the selected energy bin.`;
-  fold(belt);
-}
-function fold(belt) {
-  const gamma = Number(byId('gamma').value);
-  byId('index').value = gamma.toFixed(1);
-  const integral = e => e ** (1 - gamma) / (1 - gamma);
-  const flux = normalize(area.map((_, j) => integral(edges[j + 1]) - integral(edges[j])));
-  const accepted = normalize(area.map((a, j) => a * flux[j]));
-  const signal = area.map((_, k) => sum(accepted.map((w, j) => w * migration[j][k])));
-  byId('comparison').innerHTML = signal.map((s, k) => {
-    const n = belt.filter(e => e.bin === k).length;
-    const label = k === selected.bin ? '<mark>' + binName(k) + '</mark>' : binName(k);
-    return `<tr><th>${label}</th><td>${n}</td><td class="bar" style="--width:${percent(n / belt.length)}">${percent(n / belt.length)}</td><td class="bar" style="--width:${percent(s)}">${percent(s)}</td></tr>`;
-  }).join('');
-  byId('response').innerHTML = migration.map((row, j) =>
-    `<tr><th>${binName(j)}</th><td>${percent(flux[j])}</td><td>${area[j]}</td><td>${percent(accepted[j])}</td>` +
-    row.map((p, k) => '<td>' + (k === selected.bin ? '<mark>' + p + '</mark>' : p) + '</td>').join('') + '</tr>'
-  ).join('');
-  byId('calculation').textContent = 'For ' + binName(selected.bin) + ' TeV, the contributions from successive true-energy bins are ' +
-    accepted.map((w, j) => percent(w * migration[j][selected.bin])).join(' + ') + ' ≈ ' + percent(signal[selected.bin]) + '.';
-}
-byId('radius').oninput = render;
-byId('gamma').oninput = () => fold(events.filter(e => e.belt === selected.belt));
-render();
-</script>
 </body>
 </html>
