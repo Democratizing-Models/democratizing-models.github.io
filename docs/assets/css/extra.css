@@ -97,3 +97,23 @@ p.center {
 .md-source__icon {
   width: 2.4rem;
 }
+
+/* Inline definitions in the IceCube source-correlation article. */
+.md-typeset .ice-term,
+.md-typeset .ice-definition button {
+  border: 1px solid currentColor;
+  border-radius: .25em;
+  color: var(--md-typeset-a-color);
+  cursor: pointer;
+  padding: 0 .3em;
+}
+.md-typeset .ice-definition {
+  margin: auto;
+  width: min(90vw, 23rem);
+  padding: 1rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: .4rem;
+  box-shadow: var(--md-shadow-z2);
+}
