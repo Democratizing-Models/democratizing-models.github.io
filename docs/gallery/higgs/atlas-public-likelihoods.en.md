@@ -1,4 +1,5 @@
 ---
+title: ATLAS · VH, H -> WW* likelihood 
 analysis_profile:
   category: pdf
   field: "Collider likelihoods"
