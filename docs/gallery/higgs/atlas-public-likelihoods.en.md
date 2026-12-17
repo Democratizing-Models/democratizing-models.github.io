@@ -6,7 +6,7 @@ analysis_profile:
   note: "Approximate analysis-scale values"
   metrics:
     forward_model_core_hours: 0.1
-    parameter_count: 495
+    parameter_count: 253
     analysis_core_hours: 0.33
     data_input_mb: 10
     external_frameworks: 2
@@ -24,27 +24,49 @@ Explore how one serialized likelihood connects 14 analysis channels and reproduc
 
     **Reported reproduction**. Independent validation pending. Status updated 2026-12-17.
 
+## Physics context
+
+Since the discovery of the Higgs boson in 2012 by the [ATLAS](https://arxiv.org/abs/1207.7214) and [CMS](https://arxiv.org/abs/1207.7235) collaborations, both experiments have set out to measure its properties as precisely as possible. One part of this programme is to measure the couplings of the Higgs boson in as many production and decay channels as possible.
+
+One of the most promising decay channels is $H\to WW^*$, which offers a good compromise between a high observable rate and a clean signature. Because of this, even relatively rare production modes become experimentally accessible, such as the associated production of a Higgs boson with a $W$ or $Z$ boson ($VH$).
+
+The analysis shown here is a cross-section measurement in this channel using the full LHC Run 2 dataset of 140 fb$^{-1}$ of proton–proton collisions at $\sqrt{s}=13$ TeV. It measures the observed signal strengths $\mu_{WH}$ and $\mu_{ZH}$ independently in a set of narrowly defined signal regions.
+
 ## Statistical model
 
-Signal and background templates are modified by systematic parameters and summed into expected counts. Poisson terms and auxiliary constraints form the combined likelihood.
+The statistical model is a stack of histograms: in each of the 14 channels, signal and background templates are summed into the expected counts per bin. Each histogram is subject to a series of normalization and shape variations that represent systematic uncertainties, and to free normalization factors. Poisson terms for the observed counts and auxiliary constraints on the systematic parameters form the combined likelihood.
 
-Profile the $WH$ and $ZH$ signal strengths with ROOT/xRooFit and pyhs3 + iminuit, and compare fitted yields and confidence intervals.
+The 14 channels are eight signal regions and six control regions. Each signal region is binned in a multivariate discriminant with 6 to 9 bins, and each control region is a single bin, giving 72 bins in total. Every channel stacks 13 to 19 histograms: one or two signal histograms ($ZH$ only in the four-lepton channels, $WH$ and $ZH$ elsewhere) and 12 to 17 background histograms.
+
+Two of the normalization factors, those of the $WH$ and $ZH$ signal histograms, are the parameters of interest, $\mu_{WH}$ and $\mu_{ZH}$. They are inferred with a maximum-likelihood estimate. The remaining 251 parameters are nuisance parameters:
+
+| Nuisance parameters | Count |
+|---|---|
+| Systematic uncertainties (168 change normalizations, 41 change shapes, 33 of them both) | 176 |
+| Per-bin statistical uncertainties of the simulated templates | 67 |
+| Free normalizations of the main backgrounds (top, $WW$, $WZ/W\gamma^*$, $ZZ$, $Z$+jets, $WWW$) | 8 |
+
+Profile the $WH$ and $ZH$ signal strengths with ROOT/xRooFit and pyhs3 + iminuit, and compare fitted yields and confidence intervals. With ROOT this is a coffee-break job on a laptop: a single fit of all 253 parameters takes well under a minute on one core, and both profile scans finish within a few tens of minutes at most. The pyhs3 route takes a few hours, most of it spent compiling the likelihood, but still runs on a single machine; no cluster is needed.
 
 ## Model ingredients
 
-Reusing this model requires the ingredients below. Availability and limitations
-are described in the reproduction evidence.
+To evaluate this likelihood yourself, you need the pieces listed below. For this measurement, all of them are contained in the single HS3 JSON file released on HEPData (see [Model artifact](#model-artifact)); no further inputs are required.
 
-- Channels and histograms
-- systematic modifiers, normalizations, nuisance constraints and correlations
-- signal-strength parameters
-- validation points and source-release identity.
+- **Channels and binning.** The definition of the 14 signal and control regions and the bin layout of each.
+- **Template histograms.** The predicted event counts per bin for every signal and background process in every channel, together with their statistical uncertainties from the limited size of the simulated samples.
+- **Systematic variations.** For each histogram, the list of modifiers that act on it: the up and down normalization factors or varied histograms that describe how the prediction changes when a nuisance parameter is shifted. A nuisance parameter that appears in several histograms or channels correlates them.
+- **Constraints.** The auxiliary terms that constrain each nuisance parameter to its nominal value within its uncertainty.
+- **Free parameters.** The two signal strengths $\mu_{WH}$ and $\mu_{ZH}$ and the eight unconstrained background normalizations, with their allowed ranges.
+- **Observed data.** The observed event counts per bin in all channels. The file also contains Asimov datasets for expected results.
+- **Reference parameter values.** Saved best-fit values of all parameters (for example `SnSh_AllVars_Unconditional_obsData`, the unconditional fit to the observed data), which serve as fit starting points and as validation points for a new implementation.
+
+Not part of the release, and not needed to evaluate the likelihood, are the event-level data, the simulation and the event selection that produced the histograms.
 
 ## Reproduction objective and evidence
 
 **Objective:** Two-POI profile likelihood and post-fit yields from the public $VH$, $H\to WW^*$ HS3 workspace
 
-**Scope and limitations:** Both engines reproduce the observed $WH$ and $ZH$ profile likelihoods and the post-fit yields in eight signal regions from the public workspace, and agree with each other closely. The comparison is between two implementations of the same serialized model and is not a quantitative comparison with the published intervals. Independent audit pending. The two engines start from different versions of the workspace (see below), so their profiles can differ slightly. The HS3 0.2 input is an archived copy of the HEPData resource; byte identity with the HEPData download has not been established. The full pyhs3 minimization and scan are archived results; they were not rerun for the reported checks.
+**Scope and limitations:** Both engines reproduce the observed $WH$ and $ZH$ profile likelihoods and the post-fit yields in eight signal regions from the public workspace, and agree with each other closely. The comparison is between two implementations of the same serialized model and is not a quantitative comparison with the published intervals. Independent audit pending. The two engines start from different versions of the workspace (see below), so their profiles can differ slightly. The HS3 0.2 input is an archived copy of the HEPData resource; it is byte-identical to the HEPData download (matching SHA-256, checked 2026-12-18). The full pyhs3 minimization and scan are archived results; they were not rerun for the reported checks.
 
 ## Concrete reproduction target
 
@@ -93,13 +115,21 @@ The last column is the largest relative difference between the two engines in an
 
 *Observed $WH$ and $ZH$ signal-strength profiles for the combined 14-channel likelihood. The solid curves use ROOT/xRooFit with the HS3 0.3 re-export. The dashed curves use the archived pyhs3 + iminuit fit to the original HS3 0.2 input. The lower panel shows the difference in the normalized profiles.*
 
-![ATLAS · VH, H → WW*: reference objective figure](../../assets/gallery/atlas-public-likelihoods/target_profile_likelihoods.png)
+![ATLAS · VH, H → WW*: published profile likelihoods of the combined fits (Figure 13a)](../../assets/gallery/atlas-public-likelihoods/target_fig_13a.png)
 
-*Reference figure from the publication cited below.*
+*Reference: Figure 13(a) of the publication cited below. Observed profile likelihood as a function of $\sigma\times\mathcal{B}_{H\to WW^*}$ normalised to the SM expectation, for $VH$ from the combined 1-POI fit and for $WH$ and $ZH$ from the combined 2-POI fit. The $WH$ and $ZH$ curves are the ones reproduced above.*
+
+![ATLAS · VH, H → WW*: published single-channel profile likelihoods (Figure 13b)](../../assets/gallery/atlas-public-likelihoods/target_fig_13b.png)
+
+*Reference: Figure 13(b) of the publication cited below. The same quantity for the single-channel measurements, compared with the combined 1-POI fit.*
 
 ![ATLAS: reported post-fit signal-region yield comparison](../../assets/gallery/atlas-public-likelihoods/result_hww_postfit_validation.png)
 
 *Observed counts and post-fit predictions in the three-lepton, Z-dominated signal region, at the xRooFit combined best fit. The total is 1205.064 events in xRooFit and 1205.056 in pyhs3, with 1237 observed. Both totals use the corresponding unconditional fit across all channels.*
+
+![ATLAS · VH, H → WW*: published post-fit ANN distribution in the three-lepton, Z-dominated signal region (Figure 4a)](../../assets/gallery/atlas-public-likelihoods/target_fig_04a.png)
+
+*Reference: Figure 4(a) of the publication cited below. Post-fit $\mathrm{ANN}_{Z\mathrm{dom}}$ distribution in the three-lepton, Z-dominated signal region, with the bin edges in the ANN score and the post-fit uncertainty band. The bins correspond one-to-one to bins 0–8 of the reproduction above.*
 
 ## Model artifact
 
@@ -107,7 +137,7 @@ The model is the HS3 workspace released as [HEPData resource 3969484](https://ww
 
 | Version | SHA-256 |
 |---|---|
-| HS3 0.2, archived analysis copy (pyhs3 input) | `e2d35b50e157d593f810e08f2bf51f59c120e2cd922d014fe1a2799426fa93aa` |
+| HS3 0.2, archived analysis copy, byte-identical to the HEPData download (pyhs3 input) | `e2d35b50e157d593f810e08f2bf51f59c120e2cd922d014fe1a2799426fa93aa` |
 | HS3 0.3, ROOT's first export of the 0.2 file (xRooFit input) | `a3bab6f617b7cac4b7058fdcaf82a9b781aaa12a0f1f8f53e5df5d72083faeaa` |
 
 The HS3 format is described in [Burgard et al.](https://arxiv.org/abs/2606.01760).
@@ -115,5 +145,7 @@ The HS3 format is described in [Burgard et al.](https://arxiv.org/abs/2606.01760
 ## Publications
 
 - **Measurements of the production cross-sections of a Higgs boson in association with a vector boson and decaying into WW* with the ATLAS detector at $\sqrt{s}=13$ TeV** (2025) · [DOI: 10.1007/JHEP08(2025)034](https://doi.org/10.1007/JHEP08(2025)034) · [arXiv:2503.19420](https://arxiv.org/abs/2503.19420)
+- **Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC** (2012) · [DOI: 10.1016/j.physletb.2012.08.020](https://doi.org/10.1016/j.physletb.2012.08.020) · [arXiv:1207.7214](https://arxiv.org/abs/1207.7214)
+- **Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC** (2012) · [DOI: 10.1016/j.physletb.2012.08.021](https://doi.org/10.1016/j.physletb.2012.08.021) · [arXiv:1207.7235](https://arxiv.org/abs/1207.7235)
 
 [Back to model gallery](../index.md)
