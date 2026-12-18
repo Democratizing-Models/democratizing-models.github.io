@@ -26,7 +26,6 @@ and collect the evidence for reproducing them.
 
 ## Higgs physics
 
-- [ATLAS · Higgs-boson discovery combination](higgs/atlas-higgs-discovery.md)
 - [ATLAS · $VH$, $H\to WW^*$ likelihood](higgs/atlas-public-likelihoods.md)
 
 ## Reading an entry
