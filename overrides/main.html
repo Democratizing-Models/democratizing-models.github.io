@@ -8,3 +8,12 @@
   {% endif %}
   {{ super() }}
 {% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page and page.meta.gallery_widget %}
+    {% set widget = "assets/gallery/" ~ page.meta.gallery_widget %}
+    <link rel="stylesheet" href="{{ (widget ~ '.css') | url }}">
+    <script defer src="{{ (widget ~ '.js') | url }}"></script>
+  {% endif %}
+{% endblock %}

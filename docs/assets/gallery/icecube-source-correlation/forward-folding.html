@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IceCube · Follow a track</title>
+<link rel="stylesheet" href="forward-folding.css">
+<script defer src="forward-folding.js"></script>
+</head>
+<body style="max-width:860px;margin:auto;padding:1rem;font:1rem/1.5 system-ui">
+<main>
+<h1>Follow a track from the sky to the energy table</h1>
+<p><strong>Synthetic sample.</strong> The events and response are illustrative. A cluster was added near the source.</p>
+<h2>Which tracks lie near the source?</h2>
+<p>The cross marks the source at (180°, 0°). The blue strip spans the selected track’s declination belt.</p>
+<div class="ice-widget" id="ice-tracks"></div>
+<h2>How does the detector smear the spectrum?</h2>
+<p>Read down a true-energy column to see where tracks migrate. Multiply each row by the accepted fractions and sum to predict the reconstructed spectrum.</p>
+<div class="ice-widget" id="ice-fold"></div>
+<h2>How common is that energy?</h2>
+<div class="ice-widget" id="ice-background"></div>
+</main>
+</body>
+</html>
