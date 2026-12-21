@@ -4,9 +4,8 @@ on:
   pull_request:
     branches:
       - main
-  # Use the base repository's permissions for merged PRs, including forks.
-  pull_request_target:
-    types: [closed]
+  # A merged PR (including one from a fork) arrives as a push to main.
+  push:
     branches:
       - main
 
@@ -19,19 +18,10 @@ concurrency:
 
 jobs:
   build:
-    # Never build an unmerged PR in the privileged pull_request_target context.
-    if: >-
-      github.event_name == 'pull_request' ||
-      (github.event_name == 'pull_request_target' &&
-       github.event.action == 'closed' &&
-       github.event.pull_request.merged == true &&
-       github.event.pull_request.base.ref == 'main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
-          # On merge, build the accepted commit rather than the PR head.
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.merge_commit_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -52,12 +42,8 @@ jobs:
     # Add a dependency to the build job
     needs: build
 
-    # Deploy only after a PR has been merged into main.
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.action == 'closed' &&
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.base.ref == 'main'
+    # Deploy only for pushes to main, never for PR builds.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     # Grant GITHUB_TOKEN the permissions required to make a Pages deployment
     permissions:
