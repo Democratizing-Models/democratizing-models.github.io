@@ -134,15 +134,13 @@ At 126 GeV the rerun gives $\hat\mu=1.38\pm0.28$, and the paper quotes $\hat\mu=
 
 **Cost.** A single mass point at 110 GeV, the largest model, takes about 2 minutes on one core and 2 GB of memory. The full scan took 51 minutes of wall time and 10.4 core-hours on a laptop with a 14-core CPU, with up to 14 fits in parallel; at that load the individual fits are two to four times slower than a single fit on an idle machine. The 148 workspaces are 1.33 GB in total.
 
-**Other engines.** The same files were offered to pyhs3. Version 0.5.0 does not accept the HS3 0.3 files, and the development version ([`dce3682`](https://github.com/scipp-atlas/pyhs3/commit/dce3682b2e9d38aae46c4227ed804c4311bd48c9)) rejects only the `interpolation0d` functions (tested on the 110 GeV file), which occur in the 77 files below 152 GeV and from 300 GeV. A second, independent evaluation of these likelihoods is therefore still open.
-
 **Checks.** All 148 files were downloaded from the Open Data record and verified against its Adler-32 checksums. The numbers and the first figure on this page are produced from the rerun results, which are available as a [table](../../assets/gallery/atlas-higgs-discovery/result_hypopoints_rerun.csv) in the format of the ATLAS reference. The scripts of the rerun are not yet publicly released; the ATLAS notebook linked above performs the same scan.
 
 ## Figures
 
 ![ATLAS · Higgs discovery, 2012: rerun of the discovery scan from the public HS3 workspaces](../../assets/gallery/atlas-higgs-discovery/result_discovery_scan.png)
 
-*Rerun of the scan with ROOT 6.42.02/xRooFit at the 148 mass hypotheses. Top: observed local $p_0$ and the median expected for a SM Higgs boson at each mass. Middle: best-fit signal strength with its HESSE uncertainty. Bottom: difference in significance between the rerun and the reference results distributed by ATLAS.*
+*Rerun of the scan with ROOT 6.42.02/xRooFit at the 148 mass hypotheses, drawn in the layout of the published figure below. Middle: observed local $p_0$ and the median expected for a SM Higgs boson at each mass. Bottom: best-fit signal strength with its HESSE uncertainty. These two panels have the same axis ranges and the same position in the image as panels (b) and (c) of the published figure, and both images have the same size, so they can be overlaid directly. Top, in place of the $CL_s$ limits that were not rerun: difference in local significance between the rerun and the reference results distributed by ATLAS.*
 
 ![ATLAS · Higgs discovery, 2012: published Figure 7 of the discovery paper](../../assets/gallery/atlas-higgs-discovery/target_local_p0.png)
 
