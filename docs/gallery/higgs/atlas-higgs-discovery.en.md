@@ -8,7 +8,7 @@ analysis_profile:
   metrics:
     forward_model_core_hours: 0.1
     parameter_count: 569
-    analysis_core_hours: 10
+    analysis_core_hours: 35
     data_input_mb: 1329
     external_frameworks: 1
     software_stack_lines: 100
@@ -17,7 +17,7 @@ analysis_profile:
 
 # ATLAS · Higgs discovery, 2012
 
-Re-run the statistical scan behind the 2012 discovery of the Higgs boson: 148 serialized likelihoods, one per tested mass, give the local $p_0$ and the fitted signal strength from 110 to 600 GeV.
+Re-run the statistical scan behind the 2012 discovery of the Higgs boson: 148 serialized likelihoods, one per tested mass, give the exclusion limits, the local $p_0$ and the fitted signal strength from 110 to 600 GeV.
 
 !!! info "Reproduction status"
 
@@ -72,7 +72,9 @@ $$
 
 where the second expression is the [asymptotic approximation](https://arxiv.org/abs/1007.1727) and $\Phi$ is the cumulative distribution function of the standard normal distribution. The median $p_0$ expected for a SM Higgs boson is obtained in the same way from an Asimov dataset generated at $\mu=1$.
 
-The fits at one mass take a few minutes on one core, and the whole scan ran in under an hour on a laptop; no cluster is needed.
+Upper limits on $\mu$ use the same likelihood with the $CL_s$ prescription: a value of $\mu$ is excluded at 95% confidence level when $CL_s<5\%$, and a Higgs-boson mass is excluded when the limit is below $\mu=1$. This needs fits at several fixed values of $\mu$ per mass, to the observed data and to a background-only Asimov dataset.
+
+The fits for $p_0$ and $\hat\mu$ at one mass take a few minutes on one core, and that scan ran in under an hour on a laptop. The limits need about ten times as many fits and were run on a cluster for convenience.
 
 ## Model ingredients
 
@@ -90,13 +92,13 @@ The workspaces are a pruned version of the original models. Not part of the rele
 
 ## Reproduction objective and evidence
 
-**Objective:** Observed and expected local $p_0$ and best-fit signal strength as functions of $m_H$ from the public HS3 workspaces of the 2012 ATLAS Higgs-boson search, corresponding to Figure 7(b) and 7(c) of the discovery paper
+**Objective:** $CL_s$ 95% limit on the signal strength, observed and expected local $p_0$, and best-fit signal strength as functions of $m_H$ from the public HS3 workspaces of the 2012 ATLAS Higgs-boson search, corresponding to Figure 7 of the discovery paper
 
-**Scope and limitations:** The scan was rerun at all 148 mass points with a released ROOT version and agrees with the reference results that ATLAS published with the workspaces to within $10^{-4}$ standard deviations in significance. Both use the same engine, ROOT/xRooFit, so this is a rerun of the released workflow with different software versions and not yet a comparison between independent implementations. The comparison with the published figure is visual, and the significance at the minimum is compared with the number quoted in the paper. The $CL_s$ limits of Figure 7(a), the global significance and the mass measurement are not reproduced; the mass measurement and the per-channel results would need models that the release does not contain. Independent audit pending.
+**Scope and limitations:** The scan was rerun at all 148 mass points with a released ROOT version. For $p_0$ and $\hat\mu$ it agrees with the reference results that ATLAS published with the workspaces to within $10^{-4}$ standard deviations in significance. For the limits ATLAS provides no reference numbers, so the comparison is with the published figure and with the excluded mass ranges quoted in the paper: the expected limit and its bands coincide with the published ones, and so does the observed limit above about 150 GeV, but around the excess the observed limit of the rerun is higher and narrower than the published curve (see below). The rerun uses the same engine as the ATLAS notebook, ROOT/xRooFit, so this is a rerun of the released workflow with different software versions and not yet a comparison between independent implementations. The comparisons with the published figure are visual. The global significance and the mass measurement are not reproduced; the mass measurement and the per-channel results would need models that the release does not contain. Independent audit pending.
 
 ## Concrete reproduction target
 
-The targets are Figure 7(b), the observed and expected local $p_0$, and Figure 7(c), the best-fit signal strength, of the [discovery paper](https://doi.org/10.1016/j.physletb.2012.08.020), over the full mass range from 110 to 600 GeV. The quantitative reference is the table of results (`results/hypopoints.csv`) that ATLAS distributes with the [notebook of the release](https://gitlab.cern.ch/atlas/open-data/higgs-discovery-workspaces), which lists $\hat\mu$, its uncertainty, and the observed and expected $p_0$ at each mass.
+The targets are the three panels of Figure 7: (a) the observed and expected $CL_s$ limits on the signal strength, (b) the observed and expected local $p_0$, and (c) the best-fit signal strength, of the [discovery paper](https://doi.org/10.1016/j.physletb.2012.08.020), over the full mass range from 110 to 600 GeV. The quantitative reference is the table of results (`results/hypopoints.csv`) that ATLAS distributes with the [notebook of the release](https://gitlab.cern.ch/atlas/open-data/higgs-discovery-workspaces), which lists $\hat\mu$, its uncertainty, and the observed and expected $p_0$ at each mass. It does not contain limits.
 
 ## Released model and reported checks
 
@@ -130,21 +132,34 @@ The expected $p_0$ differs by more than $10^{-5}$ at six mass points, most at 30
 
 At 126 GeV the rerun gives $\hat\mu=1.38\pm0.28$, and the paper quotes $\hat\mu=1.4\pm0.3$. The paper finds the largest local significance, 6.0σ, at 126.5 GeV, and states that uncertainties in the energy resolution and energy scale of photons and electrons reduce it to 5.9σ, the number that corresponds to $p_0=1.7\times10^{-9}$.
 
-**Fit quality.** All 296 fits to the observed data, with $\mu$ free and with $\mu=0$ at each of the 148 masses, converged with status 0 and an accurate covariance matrix (quality 3).
+**$CL_s$ limits.** The limits are asymptotic $CL_s$ limits with the test statistic $\tilde q_\mu$, obtained with xRooFit by searching for the value of $\mu$ with $CL_s=5\%$, separately for the observed limit and for the median and the $\pm1\sigma$ and $\pm2\sigma$ quantiles of the background-only expectation, to a relative precision of 1%. For this scan the range of $\mu$ was changed from $[-3,3]$ in the files to $[0,10]$, because the $+2\sigma$ expected limit exceeds 3 at 600 GeV. The excluded mass ranges, read from the grid of tested masses where the limit crosses $\mu=1$, agree with the paper:
 
-**Cost.** A single mass point at 110 GeV, the largest model, takes about 2 minutes on one core and 2 GB of memory. The full scan took 51 minutes of wall time and 10.4 core-hours on a laptop with a 14-core CPU, with up to 14 fits in parallel; at that load the individual fits are two to four times slower than a single fit on an idle machine. The 148 workspaces are 1.33 GB in total.
+| 95% CL exclusion | This rerun | Discovery paper |
+|---|---|---|
+| Observed | 112–121.5 GeV and 131–540 GeV; the limit is within 1% of $\mu=1$ at 111 and 560 GeV | 111–122 GeV and 131–559 GeV |
+| Expected without a signal | 110–580 GeV (limit 0.99 at 580 GeV, the last point below 1) | 110–582 GeV |
 
-**Checks.** All 148 files were downloaded from the Open Data record and verified against its Adler-32 checksums. The numbers and the first figure on this page are produced from the rerun results, which are available as a [table](../../assets/gallery/atlas-higgs-discovery/result_hypopoints_rerun.csv) in the format of the ATLAS reference. The scripts of the rerun are not yet publicly released; the ATLAS notebook linked above performs the same scan.
+Overlaid on the published panel, the expected limit and both bands of the rerun coincide with the published ones over the full mass range, and the observed limit coincides above about 150 GeV. Below that, the observed limits differ: the rerun peaks at 126 GeV with a limit of 1.89, while the published curve peaks about 1 GeV higher at about 1.7 and is broader, with corresponding shifts between 110 and 135 GeV. The observed $p_0$ shows no such difference. The origin of this difference is not understood; the rerun values are stable against the precision of the limit search.
+
+**Fit quality.** All 296 fits to the observed data, with $\mu$ free and with $\mu=0$ at each of the 148 masses, converged with status 0 and an accurate covariance matrix (quality 3). The limit scan evaluated 3240 hypothesis points in total, all with status 0.
+
+**Cost.** A single mass point at 110 GeV, the largest model, takes about 2 minutes on one core and 2 GB of memory. The full scan took 51 minutes of wall time and 10.4 core-hours on a laptop with a 14-core CPU, with up to 14 fits in parallel; at that load the individual fits are two to four times slower than a single fit on an idle machine. The limit scan took 25 core-hours of fits, run as four 40-core jobs of about 25 minutes each on the Hummel-2 cluster of Universität Hamburg; the slowest mass point took 26 minutes. The 148 workspaces are 1.33 GB in total.
+
+**Checks.** All 148 files were downloaded from the Open Data record and verified against its Adler-32 checksums. The numbers and the first figure on this page are produced from the rerun results, which are available as tables: [$p_0$ and $\hat\mu$](../../assets/gallery/atlas-higgs-discovery/result_hypopoints_rerun.csv) in the format of the ATLAS reference, and the [limits](../../assets/gallery/atlas-higgs-discovery/result_cls_limits_rerun.csv). The limits at 126.5 GeV were computed both on the cluster and on a laptop, with identical results to four digits. The scripts of the rerun are not yet publicly released; the ATLAS notebook linked above performs the same scan.
 
 ## Figures
 
 ![ATLAS · Higgs discovery, 2012: rerun of the discovery scan from the public HS3 workspaces](../../assets/gallery/atlas-higgs-discovery/result_discovery_scan.png)
 
-*Rerun of the scan with ROOT 6.42.02/xRooFit at the 148 mass hypotheses, drawn in the layout of the published figure below. Middle: observed local $p_0$ and the median expected for a SM Higgs boson at each mass. Bottom: best-fit signal strength with its HESSE uncertainty. These two panels have the same axis ranges and the same position in the image as panels (b) and (c) of the published figure, and both images have the same size, so they can be overlaid directly. Top, in place of the $CL_s$ limits that were not rerun: difference in local significance between the rerun and the reference results distributed by ATLAS.*
+*Rerun of the scan with ROOT 6.42.02/xRooFit at the 148 mass hypotheses, drawn in the layout of the published figure below. (a) Observed $CL_s$ 95% limit on the signal strength, and the expected limit without a signal with its $\pm1\sigma$ and $\pm2\sigma$ bands. (b) Observed local $p_0$ and the median expected for a SM Higgs boson at each mass. (c) Best-fit signal strength with its HESSE uncertainty. The panels have the same axis ranges and the same position in the image as in the published figure, and both images have the same size, so they can be overlaid directly.*
 
 ![ATLAS · Higgs discovery, 2012: published Figure 7 of the discovery paper](../../assets/gallery/atlas-higgs-discovery/target_local_p0.png)
 
-*Reference: Figure 7 of the publication cited below (ATLAS Collaboration). Panels (b) and (c), the local $p_0$ and the best-fit signal strength, are the ones reproduced above; the band in (c) is the interval $-2\ln\lambda(\mu)<1$, whereas the rerun shows the HESSE uncertainty. Panel (a), the $CL_s$ limit, is not reproduced.*
+*Reference: Figure 7 of the publication cited below (ATLAS Collaboration). The band in (c) is the interval $-2\ln\lambda(\mu)<1$, whereas the rerun shows the HESSE uncertainty.*
+
+![ATLAS · Higgs discovery, 2012: difference between the rerun and the ATLAS reference results](../../assets/gallery/atlas-higgs-discovery/result_crosscheck_reference.png)
+
+*Cross-check of the rerun against the reference results distributed by ATLAS with the workspaces, at each of the 148 mass hypotheses. Top: difference in observed and expected local significance. Bottom: difference in the best-fit signal strength.*
 
 ## Model artifact
 
