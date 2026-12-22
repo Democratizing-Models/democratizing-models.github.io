@@ -21,7 +21,7 @@ Re-run the statistical scan behind the 2012 discovery of the Higgs boson: 148 se
 
 !!! info "Reproduction status"
 
-    **Reported reproduction**. Independent validation pending. Status updated 2026-12-21.
+    **Reported reproduction**. Independent validation pending. Status updated 2026-12-22.
 
 ## Physics context
 
@@ -94,7 +94,7 @@ The workspaces are a pruned version of the original models. Not part of the rele
 
 **Objective:** $CL_s$ 95% limit on the signal strength, observed and expected local $p_0$, and best-fit signal strength as functions of $m_H$ from the public HS3 workspaces of the 2012 ATLAS Higgs-boson search, corresponding to Figure 7 of the discovery paper
 
-**Scope and limitations:** The scan was rerun at all 148 mass points with a released ROOT version. For $p_0$ and $\hat\mu$ it agrees with the reference results that ATLAS published with the workspaces to within $10^{-4}$ standard deviations in significance. For the limits ATLAS provides no reference numbers, so the comparison is with the published figure and with the excluded mass ranges quoted in the paper: the expected limit and its bands coincide with the published ones, and so does the observed limit above about 150 GeV, but around the excess the observed limit of the rerun is higher and narrower than the published curve (see below). The rerun uses the same engine as the ATLAS notebook, ROOT/xRooFit, so this is a rerun of the released workflow with different software versions and not yet a comparison between independent implementations. The comparisons with the published figure are visual. The global significance and the mass measurement are not reproduced; the mass measurement and the per-channel results would need models that the release does not contain. Independent audit pending.
+**Scope and limitations:** The scan was rerun at all 148 mass points with a released ROOT version. For $p_0$ and $\hat\mu$ it agrees with the reference results that ATLAS published with the workspaces to within $10^{-4}$ standard deviations in significance. For the limits ATLAS provides no reference numbers, so the comparison is with the published figures and with the excluded mass ranges quoted in the paper. The expected limit and its bands coincide with the published ones, the excluded mass ranges agree, and between 110 and 150 GeV the observed limit agrees to within 2% with the combined limit shown in the auxiliary material of the paper. The observed curve in Figure 7(a) itself is reproduced above about 150 GeV, but between about 117 and 128 GeV the rerun differs from it; this is still being investigated (see below). The rerun uses the same engine as the ATLAS notebook, ROOT/xRooFit, so this is a rerun of the released workflow with different software versions and not yet a comparison between independent implementations. The comparisons with published figures use the images and the curves read from their vector versions, not published numbers. The global significance and the mass measurement are not reproduced; the mass measurement and the per-channel results would need models that the release does not contain. Independent audit pending.
 
 ## Concrete reproduction target
 
@@ -132,20 +132,22 @@ The expected $p_0$ differs by more than $10^{-5}$ at six mass points, most at 30
 
 At 126 GeV the rerun gives $\hat\mu=1.38\pm0.28$, and the paper quotes $\hat\mu=1.4\pm0.3$. The paper finds the largest local significance, 6.0σ, at 126.5 GeV, and states that uncertainties in the energy resolution and energy scale of photons and electrons reduce it to 5.9σ, the number that corresponds to $p_0=1.7\times10^{-9}$.
 
-**$CL_s$ limits.** The limits are asymptotic $CL_s$ limits with the test statistic $\tilde q_\mu$, obtained with xRooFit by searching for the value of $\mu$ with $CL_s=5\%$, separately for the observed limit and for the median and the $\pm1\sigma$ and $\pm2\sigma$ quantiles of the background-only expectation, to a relative precision of 1%. For this scan the range of $\mu$ was changed from $[-3,3]$ in the files to $[0,10]$, because the $+2\sigma$ expected limit exceeds 3 at 600 GeV. The excluded mass ranges, read from the grid of tested masses where the limit crosses $\mu=1$, agree with the paper:
+**$CL_s$ limits.** The limits are asymptotic $CL_s$ limits with the test statistic $\tilde q_\mu$, obtained with xRooFit by searching for the value of $\mu$ with $CL_s=5\%$, separately for the observed limit and for the median and the $\pm1\sigma$ and $\pm2\sigma$ quantiles of the background-only expectation, to a relative precision of 1%. For this scan the range of $\mu$ was changed from $[-3,3]$ in the files to $[0,10]$, because the $+2\sigma$ expected limit exceeds 3 at 600 GeV. The excluded mass ranges, from linear interpolation between the tested masses to where the limit crosses $\mu=1$, agree with the paper:
 
 | 95% CL exclusion | This rerun | Discovery paper |
 |---|---|---|
-| Observed | 112–121.5 GeV and 131–540 GeV; the limit is within 1% of $\mu=1$ at 111 and 560 GeV | 111–122 GeV and 131–559 GeV |
-| Expected without a signal | 110–580 GeV (limit 0.99 at 580 GeV, the last point below 1) | 110–582 GeV |
+| Observed | 111.0–121.9 GeV and 130.5–559 GeV | 111–122 GeV and 131–559 GeV |
+| Expected without a signal | 110–581 GeV | 110–582 GeV |
 
-Overlaid on the published panel, the expected limit and both bands of the rerun coincide with the published ones over the full mass range, and the observed limit coincides above about 150 GeV. Below that, the observed limits differ: the rerun peaks at 126 GeV with a limit of 1.89, while the published curve peaks about 1 GeV higher at about 1.7 and is broader, with corresponding shifts between 110 and 135 GeV. The observed $p_0$ shows no such difference. The origin of this difference is not understood; the rerun values are stable against the precision of the limit search.
+Two published figures show the combined limit. The [auxiliary material](https://atlas.web.cern.ch/Atlas/GROUPS/PHYSICS/PAPERS/HIGG-2012-27/) of the paper contains the limits of the individual channels and of their combination between 110 and 150 GeV (auxiliary Figure 16b). Read from the vector version of that figure, the combined curves agree with the rerun at all 51 tested masses in this range: the observed limit to within 1.7% (0.6% root mean square) and the expected limit to within 0.7%. Both have their maximum at 126 GeV, with an observed limit of 1.89 in the rerun and 1.90 in the figure.
+
+Overlaid on Figure 7(a), the expected limit and both bands of the rerun coincide with the published ones over the full mass range, and the observed limit coincides above about 150 GeV. Between about 117 and 128 GeV the observed curve of Figure 7(a) differs from the rerun: it has its maximum about 1 GeV higher, at a value of about 1.7, and a shallower minimum near 120 GeV. The observed $p_0$ and the best-fit signal strength show no comparable difference. We have not yet established how the observed curve of Figure 7(a) differs in its inputs or settings from the one in the auxiliary figure; the rerun values are stable against the precision of the limit search.
 
 **Fit quality.** All 296 fits to the observed data, with $\mu$ free and with $\mu=0$ at each of the 148 masses, converged with status 0 and an accurate covariance matrix (quality 3). The limit scan evaluated 3240 hypothesis points in total, all with status 0.
 
 **Cost.** A single mass point at 110 GeV, the largest model, takes about 2 minutes on one core and 2 GB of memory. The full scan took 51 minutes of wall time and 10.4 core-hours on a laptop with a 14-core CPU, with up to 14 fits in parallel; at that load the individual fits are two to four times slower than a single fit on an idle machine. The limit scan took 25 core-hours of fits, run as four 40-core jobs of about 25 minutes each on the Hummel-2 cluster of Universität Hamburg; the slowest mass point took 26 minutes. The 148 workspaces are 1.33 GB in total.
 
-**Checks.** All 148 files were downloaded from the Open Data record and verified against its Adler-32 checksums. The numbers and the first figure on this page are produced from the rerun results, which are available as tables: [$p_0$ and $\hat\mu$](../../assets/gallery/atlas-higgs-discovery/result_hypopoints_rerun.csv) in the format of the ATLAS reference, and the [limits](../../assets/gallery/atlas-higgs-discovery/result_cls_limits_rerun.csv). The limits at 126.5 GeV were computed both on the cluster and on a laptop, with identical results to four digits. The scripts of the rerun are not yet publicly released; the ATLAS notebook linked above performs the same scan.
+**Checks.** All 148 files were downloaded from the Open Data record and verified against its Adler-32 checksums. The numbers and the figures of the rerun on this page are produced from the rerun results, which are available as tables: [$p_0$ and $\hat\mu$](../../assets/gallery/atlas-higgs-discovery/result_hypopoints_rerun.csv) in the format of the ATLAS reference, and the [limits](../../assets/gallery/atlas-higgs-discovery/result_cls_limits_rerun.csv). The limits at 126.5 GeV were computed both on the cluster and on a laptop, with identical results to four digits. The scripts of the rerun are not yet publicly released; the ATLAS notebook linked above performs the same scan.
 
 ## Figures
 
@@ -159,7 +161,11 @@ Overlaid on the published panel, the expected limit and both bands of the rerun 
 
 ![ATLAS · Higgs discovery, 2012: difference between the rerun and the ATLAS reference results](../../assets/gallery/atlas-higgs-discovery/result_crosscheck_reference.png)
 
-*Cross-check of the rerun against the reference results distributed by ATLAS with the workspaces, at each of the 148 mass hypotheses. Top: difference in observed and expected local significance. Bottom: difference in the best-fit signal strength.*
+*Cross-check of the rerun against the reference results distributed by ATLAS with the workspaces, at each of the 148 mass hypotheses. Top: difference in observed and expected local significance. Bottom: difference in the best-fit signal strength. Note the scales of the vertical axes: the differences are shown in units of $10^{-5}$ standard deviations (top) and $10^{-7}$ in $\hat\mu$ (bottom), far below anything visible in the figures above.*
+
+![ATLAS · Higgs discovery, 2012: limits of the rerun compared with the combined limit in the auxiliary material of the paper](../../assets/gallery/atlas-higgs-discovery/result_limit_vs_fig16b.png)
+
+*$CL_s$ 95% limits of the rerun (markers) at the 51 mass hypotheses between 110 and 150 GeV, compared with the combined observed and expected limits of auxiliary Figure 16b of the discovery paper (lines; ATLAS Collaboration, read from the vector version of the figure on the public page of the paper). Bottom: relative difference in percent.*
 
 ## Model artifact
 
