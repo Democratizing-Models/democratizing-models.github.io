@@ -47,7 +47,7 @@ Two of the normalization factors, those of the $WH$ and $ZH$ signal histograms, 
 | Per-bin statistical uncertainties of the simulated templates | 67 |
 | Free normalizations of the main backgrounds (top, $WW$, $WZ/W\gamma^*$, $ZZ$, $Z$+jets, $WWW$) | 8 |
 
-Profile the $WH$ and $ZH$ signal strengths with ROOT/xRooFit and pyhs3 + iminuit, and compare fitted yields and confidence intervals. With ROOT this is a coffee-break job on a laptop: a single fit of all 253 parameters takes well under a minute on one core, and both profile scans finish within a few tens of minutes at most. The pyhs3 route takes a few hours, most of it spent compiling the likelihood, but still runs on a single machine; no cluster is needed.
+Profile the $WH$ and $ZH$ signal strengths with ROOT/xRooFit and pyhs3 + iminuit, and compare fitted yields and confidence intervals. With ROOT this is a coffee-break job on a laptop: a single fit of all 253 parameters takes well under a minute on one core, and both profile scans finish within a few tens of minutes at most. In newer pyhs3 benchmarks on an AMD EPYC system, compiling the likelihood and its gradient with an empty C compilation cache takes about 45 seconds, and a single unconditional fit takes a few seconds. See the timings below.
 
 ## Model ingredients
 
@@ -106,7 +106,11 @@ The difference between the two profiles is at most about $1.4\times10^{-3}$ in $
 
 The last column is the largest relative difference between the two engines in any bin of the region.
 
-**Cost.** An xRooFit profile point takes about 2 s. The pyhs3 likelihood, with 253 free parameters, takes about 100 minutes to compile, and the unconditional fit then takes about 6 minutes. The full pyhs3 scan is a several-hour job.
+**Cost.** An xRooFit profile point takes about 2 s. In the archived pyhs3 run used for the figures below, compilation took about 100 minutes and the full profile scan took several hours.
+
+**Newer pyhs3 benchmarks.** On an AMD EPYC system at the UChicago Analysis Facility, the C backend compiled the negative log-likelihood (NLL) and its gradient for the 253-parameter workspace in 45.9 s with an empty compilation cache. A joint NLL and gradient evaluation took 1.51 ms. A subsequent compiler change brought cold compilation to 44.9 s with evaluation time unchanged. [pyhs3 #543](https://github.com/scipp-atlas/pyhs3/pull/543), [pyhs3 #545](https://github.com/scipp-atlas/pyhs3/pull/545)
+
+An earlier revision in the same optimization series measured an unconditional fit at 2.34 s after compilation, using iminuit Migrad with strategy 0 and the analytic gradient. The newer benchmarks cover compilation, evaluation and a single fit. The full profile scan timing above comes from the archived reproduction. [pyhs3 #542](https://github.com/scipp-atlas/pyhs3/pull/542)
 
 **Checks.** The reproduction bundle was checked by rendering the figures from the saved results, rerunning the xRooFit scan, reproducing the pyhs3 likelihood at its saved fit point, and recomputing the eight pyhs3 signal-region yields. The reproduction scripts and saved results are not yet publicly released.
 
